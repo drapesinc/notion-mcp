@@ -675,8 +675,8 @@ These rules apply to every Claude session and person working in this repo. One s
 - **Branches.** `main` is what's live. Branch from `main` and open your PR against `main`.
 - **Before you start,** check this repo's open PRs and build on them, so two sessions don't redo the same work.
 - **Merge = deploy.** Merging a PR into `main` is the release: whatever deploys or installs this repo picks up `main`.
-- **Who merges.** A Claude session merges its own PR into `main` once all of these hold: CI is green; a fresh reviewer (for example `/code-review`, given the diff and not the session's conclusions) has reviewed it and every finding is fixed or answered in the PR; the PR is not a draft; and it has no `needs-yaw` label. Then it reads the result back before saying it's live.
-- **`needs-yaw`.** Label the PR `needs-yaw` and leave the merge to Yaw when it is a risky upgrade (database major versions, Authentik, anything that can't roll back; write the backup step into the PR), touches money, client data or anything sent to clients, or changes secrets or sign-in. Sessions never merge a PR with this label.
+- **Who merges.** A Claude session merges its own PR into `main` once all of these hold: CI is green; a fresh reviewer (for example `/code-review`, given the diff and not the session's conclusions) has reviewed it and every finding is fixed or answered in the PR; the PR is not a draft; and it has no `needs-review` label. Then it reads the result back before saying it's live.
+- **`needs-review`.** Label the PR `needs-review` and leave the merge to Yaw when it is a risky upgrade (database major versions, Authentik, anything that can't roll back; write the backup step into the PR), touches money, client data or anything sent to clients, or changes secrets or sign-in. Sessions never merge a PR with this label.
 - **Automatic merges.** Tag-only image bumps (`auto-bump/*` branches) and Dependabot patches merge themselves once their checks pass.
 - **Unfinished work** stays a draft PR, or ships behind a feature flag that is off by default.
 - **Removing a change.** Revert it with a revert PR. Never force-push `main`.
