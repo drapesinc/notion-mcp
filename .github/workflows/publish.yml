@@ -10,6 +10,10 @@ permissions: {}
 
 jobs:
   publish:
+    # Upstream's npm release job. This fork is deployed from `main`, not from npm, and cannot
+    # publish @notionhq/notion-mcp-server (Notion owns that name), so the job failed on every
+    # push to main. Run it only in the upstream repo; here it is skipped. (2026-12-10)
+    if: github.repository == 'makenotion/notion-mcp-server'
     # GitHub-hosted on purpose. This repo is public, so a pull request from anyone can start
     # this job; it must never run on the hz-dr runner (it has the Docker socket). Standard
     # runners are free for public repos. (2026-11-27 security audit, H9)
