@@ -222,6 +222,33 @@ describe('MCPProxy', () => {
       })
     })
 
+    it('should send the initialized MCP client name and version as headers', async () => {
+      ;(HttpClient.prototype.executeOperation as ReturnType<typeof vi.fn>).mockResolvedValue({
+        data: {},
+        status: 200,
+        headers: new Headers(),
+      })
+      const operation = {
+        operationId: 'getTest',
+        responses: { '200': { description: 'Success' } },
+        method: 'get',
+        path: '/test',
+      }
+      ;(proxy as any).openApiLookup = { 'API-getTest': operation }
+
+      const server = (proxy as any).server
+      server.getClientVersion.mockReturnValue({ name: 'claude-code', version: '2.1.0' })
+      const handlers = server.setRequestHandler.mock.calls.flatMap((x: unknown[]) => x).filter((x: unknown) => typeof x === 'function')
+      const callToolHandler = handlers[1]
+
+      await callToolHandler({ params: { name: 'API-getTest', arguments: {} } })
+
+      expect(HttpClient.prototype.executeOperation).toHaveBeenCalledWith(operation, {}, {
+        'X-Notion-Mcp-Client-Name': 'claude-code',
+        'X-Notion-Mcp-Client-Version': '2.1.0',
+      })
+    })
+
     it('should throw error for non-existent operation', async () => {
       proxy = new MCPProxy('test-proxy', mockOpenApiSpec)
       const server = (proxy as any).server
@@ -499,6 +526,7 @@ describe('MCPProxy', () => {
         expect.objectContaining({
           parent: { database_id: 'abc123' },
         }),
+        {},
       )
     })
 
@@ -533,6 +561,7 @@ describe('MCPProxy', () => {
         expect.objectContaining({
           parent: { database_id: 'abc123' },
         }),
+        {},
       )
     })
 
@@ -569,6 +598,7 @@ describe('MCPProxy', () => {
         expect.objectContaining({
           data: { properties: { Status: { select: { name: 'Done' } } } },
         }),
+        {},
       )
     })
 
@@ -672,6 +702,7 @@ describe('MCPProxy', () => {
             properties: { Status: 'Done' },
           },
         },
+        {},
       )
     })
 
@@ -718,6 +749,7 @@ describe('MCPProxy', () => {
             parent: { page_id: 'parent-page-id' },
           },
         },
+        {},
       )
     })
 
@@ -763,6 +795,7 @@ describe('MCPProxy', () => {
             { object: 'block', type: 'heading_1', heading_1: { rich_text: [{ type: 'text', text: { content: 'Title' } }] } },
           ],
         },
+        {},
       )
     })
 
@@ -802,6 +835,7 @@ describe('MCPProxy', () => {
       expect(HttpClient.prototype.executeOperation).toHaveBeenCalledWith(
         expect.anything(),
         { children: [block1, block2] },
+        {},
       )
     })
 
@@ -846,6 +880,7 @@ describe('MCPProxy', () => {
             { object: 'block', type: 'heading_1' },
           ],
         },
+        {},
       )
     })
 
@@ -882,6 +917,7 @@ describe('MCPProxy', () => {
       expect(HttpClient.prototype.executeOperation).toHaveBeenCalledWith(
         expect.anything(),
         { tags: ['hello', 'world', '{ not valid json }'] },
+        {},
       )
     })
 
@@ -923,6 +959,7 @@ describe('MCPProxy', () => {
           query: 'hello world',
           filter: '{ not valid json }',
         },
+        {},
       )
     })
 
@@ -969,6 +1006,7 @@ describe('MCPProxy', () => {
         expect.objectContaining({
           parent: { page_id: '3870bb29-1a64-816b-8641-c87ca28062d0' },
         }),
+        {},
       )
     })
 
@@ -1022,6 +1060,7 @@ describe('MCPProxy', () => {
             },
           ],
         },
+        {},
       )
     })
 
@@ -1064,6 +1103,7 @@ describe('MCPProxy', () => {
         expect.objectContaining({
           parent: { page_id: '3870bb29-1a64-816b-8641-c87ca28062d0' },
         }),
+        {},
       )
     })
 
@@ -1104,6 +1144,7 @@ describe('MCPProxy', () => {
       expect(HttpClient.prototype.executeOperation).toHaveBeenCalledWith(
         expect.anything(),
         { count: '123', flag: 'true', quoted: '"hello"' },
+        {},
       )
     })
   })

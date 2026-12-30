@@ -3,6 +3,10 @@ import OpenAPIClientAxios from 'openapi-client-axios'
 import axios, { type AxiosInstance } from 'axios'
 import { Headers } from './polyfill-headers'
 import { isFileUploadParameter } from '../openapi/file-upload'
+import { version as packageVersion } from '../../../package.json'
+
+/** Sent on every request so the Notion API can tell this server's traffic and version apart. */
+export const USER_AGENT = `notion-mcp-server/${packageVersion}`
 
 export type HttpClientConfig = {
   baseUrl: string
@@ -45,7 +49,7 @@ export class HttpClient {
         baseURL: config.baseUrl,
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'notion-mcp-server',
+          'User-Agent': USER_AGENT,
           ...config.headers,
         },
       },
@@ -143,10 +147,14 @@ export class HttpClient {
   /**
    * Execute an OpenAPI operation
    * If the operation object is minimal (just method, path, operationId), it will look up the full definition from the spec
+   *
+   * @param extraHeaders Headers for this call only, such as the MCP client info
+   *   headers. They override the server-managed header defaults.
    */
   async executeOperation<T = any>(
     operation: OpenAPIV3.OperationObject & { method: string; path: string },
     params: Record<string, any> = {},
+    extraHeaders: Record<string, string> = {},
   ): Promise<HttpClientResponse<T>> {
     const api = await this.api
     const operationId = operation.operationId
@@ -213,6 +221,7 @@ export class HttpClient {
       const requestConfig = {
         headers: {
           ...this.buildDefaultHeaders(operation),
+          ...extraHeaders,
           ...headers,
         },
       }
