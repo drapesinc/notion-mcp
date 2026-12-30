@@ -223,6 +223,7 @@ describe('MCPProxy', () => {
     })
 
     it('should send the initialized MCP client name and version as headers', async () => {
+      proxy = new MCPProxy('test-proxy', mockOpenApiSpec)
       ;(HttpClient.prototype.executeOperation as ReturnType<typeof vi.fn>).mockResolvedValue({
         data: {},
         status: 200,
