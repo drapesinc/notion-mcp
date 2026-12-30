@@ -13,6 +13,7 @@ import {
 import { JSONSchema7 as IJsonSchema } from 'json-schema'
 import { OpenAPIToMCPConverter } from '../openapi/parser'
 import { HttpClient, HttpClientError } from '../client/http-client'
+import { buildClientInfoHeaders } from './client-info-headers'
 import { OpenAPIV3 } from 'openapi-types'
 import { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import { loadToolsetConfig, isApiOperationEnabled, isCustomToolEnabled, describeConfig } from '../../toolset-config'
@@ -440,7 +441,11 @@ export class MCPProxy {
 
       try {
         // Execute the operation using the workspace-specific client
-        const response = await httpClient.executeOperation(operation, params)
+        const response = await httpClient.executeOperation(
+          operation,
+          params,
+          buildClientInfoHeaders(this.server.getClientVersion()),
+        )
 
         // Convert response to MCP format
         return {
